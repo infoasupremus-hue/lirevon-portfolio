@@ -283,6 +283,7 @@ const Chat = (() => {
     });
   }
   function chips(items, handler){
+    body.querySelectorAll('.chips').forEach(e => e.remove());   // never leave stale chips
     const c = el('chips','');
     items.forEach(label => {
       const b = document.createElement('button'); b.className='chip'; b.textContent=label;
@@ -323,12 +324,12 @@ const Chat = (() => {
   function kbAnswer(q){
     q = q.toLowerCase();
     if (/(book|appoint|schedule|reserve|slot)/.test(q)) return 'BOOK';
-    if (/(price|cost|charge|fee|how much|\$)/.test(q)) return KB.prices;
-    if (/(hour|open|close|when|time)/.test(q)) return KB.hours;
-    if (/(insur|delta|metlife|cigna|aetna|ppo|coverage|member)/.test(q)) return KB.insurance;
     if (/(whiten|bleach|brighter|stain)/.test(q)) return KB.whitening;
     if (/(implant|missing tooth|denture|bridge)/.test(q)) return KB.implants;
     if (/(emergency|pain|broke|chipped|ache|swollen|urgent)/.test(q)) return KB.emergency;
+    if (/(price|cost|charge|fee|how much|\$)/.test(q)) return KB.prices;
+    if (/(hour|open|close|when|time)/.test(q)) return KB.hours;
+    if (/(insur|delta|metlife|cigna|aetna|ppo|coverage|member)/.test(q)) return KB.insurance;
     if (/(where|address|location|parking|directions)/.test(q)) return KB.location;
     if (/(kid|child|son|daughter|toddler)/.test(q)) return KB.kids;
     return null;
