@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clearbay Dental Studio — Family & Cosmetic Dentistry in Tacoma, WA</title>
+<meta name="description" content="Clearbay Dental Studio in Tacoma, WA. Hygiene appointments, whitening, implants and emergency care. Chat with our AI assistant to book your visit in under a minute.">
+<meta property="og:title" content="Clearbay Dental Studio — Tacoma, WA">
+<meta property="og:description" content="Modern family dentistry with an AI assistant that answers questions and books your appointment instantly.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🦷</text></svg>">
+<style>
+:root{
+  --teal:#0e7c7b; --teal-dark:#0a5958; --teal-light:#e6f4f4;
+  --ink:#16292c; --muted:#5d7274; --bg:#fbfdfd; --white:#fff;
+  --amber:#f4a261; --radius:14px;
+  --shadow:0 6px 24px rgba(14,124,123,.10);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+h1,h2,h3{line-height:1.2;font-weight:700}
+img{max-width:100%}
+a{color:var(--teal)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* Nav */
+nav{position:sticky;top:0;background:rgba(251,253,253,.92);backdrop-filter:blur(8px);border-bottom:1px solid #e3eeee;z-index:50}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-size:1.25rem;font-weight:800;color:var(--teal-dark);text-decoration:none;letter-spacing:-.02em}
+.logo span{color:var(--amber)}
+.nav-links{display:flex;gap:26px;align-items:center}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:.95rem;font-weight:600}
+.nav-links a:hover{color:var(--teal)}
+.btn{display:inline-block;background:var(--teal);color:#fff;border:none;padding:12px 22px;border-radius:999px;font-weight:700;font-size:.95rem;cursor:pointer;text-decoration:none;transition:background .2s}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:transparent;color:var(--teal);border:2px solid var(--teal)}
+.btn.ghost:hover{background:var(--teal-light)}
+
+/* Hero */
+header{padding:72px 0 56px;background:linear-gradient(180deg,var(--teal-light) 0%,var(--bg) 100%)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.hero h1{font-size:2.7rem;letter-spacing:-.03em;margin-bottom:18px}
+.hero h1 em{color:var(--teal);font-style:normal}
+.hero p{font-size:1.12rem;color:var(--muted);margin-bottom:26px;max-width:46ch}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+.hero-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
+.hero-card h3{color:var(--teal-dark);margin-bottom:14px;font-size:1.05rem}
+.hours{list-style:none;font-size:.95rem}
+.hours li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #e3eeee;color:var(--muted)}
+.hours li b{color:var(--ink);font-weight:600}
+.badge{display:inline-block;background:var(--teal-light);color:var(--teal-dark);font-size:.8rem;font-weight:700;padding:4px 12px;border-radius:999px;margin-bottom:16px}
+
+/* Sections */
+section{padding:64px 0}
+.sec-head{text-align:center;max-width:60ch;margin:0 auto 42px}
+.sec-head h2{font-size:2rem;letter-spacing:-.02em;margin-bottom:10px}
+.sec-head p{color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--white);border:1px solid #e8f1f1;border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.card .ico{font-size:1.7rem;margin-bottom:12px;display:block}
+.card h3{font-size:1.08rem;margin-bottom:8px}
+.card p{color:var(--muted);font-size:.93rem;margin-bottom:12px}
+.price{font-weight:800;color:var(--teal-dark);font-size:1.05rem}
+.price small{font-weight:600;color:var(--muted)}
+
+/* Team */
+.team .card{text-align:center}
+.avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:#fff}
+.team .role{color:var(--teal);font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+
+/* Testimonials */
+.quote{font-size:.95rem;color:var(--ink);font-style:italic}
+.who{margin-top:14px;font-size:.85rem;color:var(--muted);font-weight:600}
+.stars{color:var(--amber);letter-spacing:2px;margin-bottom:10px}
+
+/* Contact */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.contact-grid .card p{margin-bottom:6px}
+
+/* Footer */
+footer{background:var(--ink);color:#b9cdcf;padding:36px 0;margin-top:30px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.foot .logo{color:#fff}
+.demo-label{font-size:.8rem;color:#8aa3a5}
+.demo-label a{color:#cfe5e5}
+
+/* Chat widget */
+#chat-fab{position:fixed;right:22px;bottom:22px;width:62px;height:62px;border-radius:50%;background:var(--teal);color:#fff;border:none;font-size:1.6rem;cursor:pointer;box-shadow:0 8px 28px rgba(14,124,123,.4);z-index:99;transition:transform .15s}
+#chat-fab:hover{transform:scale(1.07)}
+#chat-panel{position:fixed;right:22px;bottom:96px;width:378px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 130px);background:#fff;border-radius:18px;box-shadow:0 18px 60px rgba(22,41,44,.28);display:none;flex-direction:column;overflow:hidden;z-index:100}
+#chat-panel.open{display:flex}
+.chat-head{background:var(--teal);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px}
+.chat-head .dot{width:9px;height:9px;background:#7ef0c0;border-radius:50%;box-shadow:0 0 0 3px rgba(126,240,192,.25)}
+.chat-head h4{font-size:1rem}
+.chat-head p{font-size:.78rem;opacity:.85}
+.chat-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f6fafa}
+.msg{max-width:84%;padding:10px 14px;border-radius:16px;font-size:.92rem;white-space:pre-line}
+.msg.bot{background:#fff;border:1px solid #e3eeee;border-bottom-left-radius:4px;align-self:flex-start}
+.msg.user{background:var(--teal);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start}
+.chip{background:#fff;border:1.5px solid var(--teal);color:var(--teal-dark);border-radius:999px;padding:7px 14px;font-size:.84rem;font-weight:600;cursor:pointer;transition:background .15s}
+.chip:hover{background:var(--teal-light)}
+.typing{display:inline-flex;gap:4px;padding:12px 16px;background:#fff;border:1px solid #e3eeee;border-radius:16px;border-bottom-left-radius:4px;align-self:flex-start}
+.typing i{width:7px;height:7px;background:#9fb8ba;border-radius:50%;animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.chat-foot{display:flex;gap:8px;padding:12px;border-top:1px solid #e8f1f1;background:#fff}
+.chat-foot input{flex:1;border:1.5px solid #dbe9e9;border-radius:999px;padding:10px 16px;font-size:.92rem;outline:none}
+.chat-foot input:focus{border-color:var(--teal)}
+.chat-foot button{background:var(--teal);border:none;color:#fff;width:42px;height:42px;border-radius:50%;font-size:1.05rem;cursor:pointer}
+.chat-note{font-size:.7rem;color:#9fb8ba;text-align:center;padding:0 12px 8px;background:#fff}
+
+@media(max-width:840px){
+  .hero{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr}
+  .contact-grid{grid-template-columns:1fr}
+  .nav-links a:not(.btn){display:none}
+  .hero h1{font-size:2.1rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="logo" href="#">Clearbay<span>.</span>dental</a>
+    <div class="nav-links">
+      <a href="#services">Services</a>
+      <a href="#team">Our team</a>
+      <a href="#visit">Visit us</a>
+      <button class="btn" onclick="Chat.open('book')">Book online</button>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap hero">
+    <div>
+      <span class="badge">Now welcoming new patients</span>
+      <h1>Healthy smiles for the whole family, <em>without the wait</em>.</h1>
+      <p>Clearbay Dental Studio brings gentle, modern dentistry to Tacoma's Proctor District. Ask our assistant anything — services, prices, insurance — and book your visit in under a minute.</p>
+      <div class="hero-actions">
+        <button class="btn" onclick="Chat.open('book')">💬 Book an appointment</button>
+        <a class="btn ghost" href="#services">See services & prices</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h3>🕐 Office hours</h3>
+      <ul class="hours">
+        <li><b>Mon – Thu</b> 8:00 am – 6:00 pm</li>
+        <li><b>Friday</b> 8:00 am – 4:00 pm</li>
+        <li><b>Saturday</b> 9:00 am – 1:00 pm</li>
+        <li><b>Sunday</b> Closed</li>
+        <li><b>Emergencies</b> Same-day slots daily</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<section id="services">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Services & transparent pricing</h2>
+      <p>No surprise bills. These are our most common visits — our assistant can explain any of them.</p>
+    </div>
+    <div class="grid3">
+      <div class="card"><span class="ico">🪥</span><h3>Hygiene appointment</h3><p>Cleaning, polish and a full check-up with digital X-rays when due.</p><div class="price">$129 <small>/ visit</small></div></div>
+      <div class="card"><span class="ico">✨</span><h3>Teeth whitening</h3><p>In-office Zoom-style whitening. Up to 6 shades brighter in one visit.</p><div class="price">$349 <small>/ session</small></div></div>
+      <div class="card"><span class="ico">🦷</span><h3>Dental implants</h3><p>Single-tooth titanium implant including crown, planned with 3D imaging.</p><div class="price">from $2,900</div></div>
+      <div class="card"><span class="ico">😁</span><h3>Invisible aligners</h3><p>Clear aligner treatment with monthly progress checks. 6–14 months.</p><div class="price">from $3,400</div></div>
+      <div class="card"><span class="ico">🧒</span><h3>Children's dentistry</h3><p>Gentle first visits, sealants and fluoride for kids age 3 and up.</p><div class="price">$89 <small>/ visit</small></div></div>
+      <div class="card"><span class="ico">🚑</span><h3>Emergency care</h3><p>Tooth pain or a broken tooth? We keep same-day slots every weekday.</p><div class="price">$95 <small>exam + X-ray</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="team" class="team" style="background:var(--teal-light)">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Meet your care team</h2>
+      <p>Small team, familiar faces. You will see the same people at every visit.</p>
+    </div>
+    <div class="grid3">
+      <div class="card"><div class="avatar" style="background:#0e7c7b">MK</div><h3>Dr. Mara Kessler, DDS</h3><div class="role">Lead dentist</div><p>15 years in family and cosmetic dentistry. University of Washington alum.</p></div>
+      <div class="card"><div class="avatar" style="background:#f4a261">DO</div><h3>Dr. Daniel Okafor, DMD</h3><div class="role">Implants & surgery</div><p>Placed 1,200+ implants. Leads our 3D-guided surgery program.</p></div>
+      <div class="card"><div class="avatar" style="background:#5d7274">RS</div><h3>Renata Silva, RDH</h3><div class="role">Senior hygienist</div><p>The gentlest cleaning in Tacoma — her patients' words, not ours.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><h2>What patients say</h2><p>4.9 average from 312 Google reviews.</p></div>
+    <div class="grid3">
+      <div class="card"><div class="stars">★★★★★</div><p class="quote">"I booked through the little chat at 10 pm and had my hygiene appointment the next morning. Easiest dental visit I've ever had."</p><div class="who">Jenna M. — Tacoma</div></div>
+      <div class="card"><div class="stars">★★★★★</div><p class="quote">"Dr. Okafor walked me through my implant on the 3D scan before we started. Zero surprises, zero pain."</p><div class="who">Robert T. — University Place</div></div>
+      <div class="card"><div class="stars">★★★★★</div><p class="quote">"They told me the price before I sat in the chair. My kids actually ask when they get to go back."</p><div class="who">Priya D. — Gig Harbor</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="visit" style="background:var(--teal-light)">
+  <div class="wrap">
+    <div class="sec-head"><h2>Visit us</h2><p>Free parking behind the building. We run on time — average wait under 7 minutes.</p></div>
+    <div class="contact-grid">
+      <div class="card"><h3>📍 Address</h3><p>2715 N Proctor St, Suite 204</p><p>Tacoma, WA 98407</p><p style="margin-top:10px"><b>Phone:</b> (253) 555-0142</p><p><b>Email:</b> hello@clearbay.dental</p></div>
+      <div class="card"><h3>💳 Insurance & payment</h3><p>We accept Delta Dental, MetLife, Cigna, Aetna and most PPO plans.</p><p>No insurance? Our Clearbay Membership is $29/month and includes 2 hygiene visits a year plus 15% off all treatment.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="logo" href="#">Clearbay<span>.</span>dental</a>
+      <p style="font-size:.85rem;margin-top:6px">Family & cosmetic dentistry · Tacoma, WA</p>
+    </div>
+    <p class="demo-label">Concept build by Lirevon — fictional brand for demonstration.</p>
+  </div>
+</footer>
+
+<!-- Chat widget -->
+<button id="chat-fab" aria-label="Open chat">💬</button>
+<div id="chat-panel" role="dialog" aria-label="Clearbay assistant">
+  <div class="chat-head">
+    <span class="dot"></span>
+    <div><h4>Clearbay Assistant</h4><p>Typically replies in seconds</p></div>
+  </div>
+  <div class="chat-body" id="chat-body"></div>
+  <div class="chat-note">AI assistant demo · answers may be simplified</div>
+  <div class="chat-foot">
+    <input id="chat-input" type="text" placeholder="Ask about services, prices, hours…" maxlength="300">
+    <button id="chat-send" aria-label="Send">➤</button>
+  </div>
+</div>
+
+<script>
+/* ============ Clearbay Assistant ============
+   Live mode: calls /.netlify/functions/chat (DeepSeek).
+   Demo mode: scripted knowledge-base answers with typing effect.
+   Booking flow is deterministic and works in both modes. */
+const KB = {
+  hours: "We're open Mon–Thu 8 am–6 pm, Friday 8 am–4 pm and Saturday 9 am–1 pm. Closed Sundays. We keep same-day emergency slots every weekday. 🕐",
+  prices: "Our most common visits:\n• Hygiene appointment — $129\n• Teeth whitening — $349\n• Implants — from $2,900\n• Clear aligners — from $3,400\n• Kids' visit — $89\n• Emergency exam + X-ray — $95\nWant me to book one of these?",
+  insurance: "We accept Delta Dental, MetLife, Cigna, Aetna and most PPO plans. No insurance? The Clearbay Membership is $29/month with 2 hygiene visits a year and 15% off treatment. 💳",
+  whitening: "Our in-office whitening takes about 75 minutes and brightens up to 6 shades in one session — $349. Results last 12–18 months with normal care. Want a slot?",
+  implants: "A single implant (titanium post + crown) starts at $2,900, planned with a 3D scan so there are no surprises. Dr. Okafor has placed over 1,200 of them. The first step is a free 20-minute consult — shall I book one?",
+  emergency: "Sorry you're in pain! We hold same-day emergency slots every weekday — the exam plus X-ray is $95. Call (253) 555-0142 right now, or I can book the next available slot for you.",
+  location: "We're at 2715 N Proctor St, Suite 204, Tacoma, WA — in the Proctor District with free parking behind the building. 📍",
+  kids: "We love little patients! Kids' visits are $89 and include cleaning, sealant checks and fluoride. Dr. Kessler is great with nervous first-timers. Want to book one?",
+  default: "Great question! I can help with services, prices, office hours, insurance — or book your appointment right here. What would you like to know? 😊"
+};
+const SUGGESTED = ["📅 Book an appointment","💲 What do you charge?","🕐 What are your hours?","💳 Do you take my insurance?"];
+const SERVICES = ["Hygiene appointment ($129)","Teeth whitening ($349)","Implant consult (free)","Kids' visit ($89)","Emergency visit ($95)"];
+const SLOTS = ["Tomorrow 9:30 am","Tomorrow 2:15 pm","Thu 10:00 am","Thu 4:30 pm","Sat 11:00 am"];
+
+const Chat = (() => {
+  const body = document.getElementById('chat-body');
+  const panel = document.getElementById('chat-panel');
+  const input = document.getElementById('chat-input');
+  let history = [];          // {role, content} for the API
+  let booking = null;        // booking state machine
+  let busy = false, lastSent = 0, sentCount = 0, started = false;
+
+  const el = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; body.appendChild(d); body.scrollTop = body.scrollHeight; return d; };
+  const userMsg = t => el('msg user', esc(t));
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function botMsg(text, instant=false){
+    return new Promise(res => {
+      const t = el('typing','<i></i><i></i><i></i>');
+      setTimeout(() => {
+        t.remove();
+        const m = el('msg bot','');
+        if (instant){ m.textContent = text; return res(); }
+        let i = 0;
+        const tick = () => { m.textContent = text.slice(0, i += 3); body.scrollTop = body.scrollHeight; i < text.length ? setTimeout(tick, 14) : res(); };
+        tick();
+      }, instant ? 200 : 500 + Math.min(text.length*4, 900));
+    });
+  }
+  function chips(items, handler){
+    const c = el('chips','');
+    items.forEach(label => {
+      const b = document.createElement('button'); b.className='chip'; b.textContent=label;
+      b.onclick = () => { c.remove(); handler(label); };
+      c.appendChild(b);
+    });
+  }
+
+  /* ---- Booking flow (deterministic) ---- */
+  async function startBooking(){
+    booking = {step:'service'};
+    await botMsg("Wonderful! Which visit would you like to book?");
+    chips(SERVICES, async svc => {
+      booking.service = svc; booking.step='slot';
+      userMsg(svc);
+      await botMsg("Here are the next openings for "+svc.replace(/\s*\(.*\)/,'')+":");
+      chips(SLOTS, async slot => {
+        booking.slot = slot; booking.step='name';
+        userMsg(slot);
+        await botMsg("Almost done! What's your first name?");
+      });
+    });
+  }
+  async function bookingInput(text){
+    if (booking.step === 'name'){
+      booking.name = text; booking.step='phone';
+      await botMsg("Thanks "+text+"! And the best phone number to confirm your visit?");
+    } else if (booking.step === 'phone'){
+      booking.phone = text;
+      await botMsg("✅ You're booked!\n\n"+booking.service+"\n📅 "+booking.slot+"\n👤 "+booking.name+" · "+booking.phone+"\n\nWe'll text a confirmation shortly. Anything else I can help with?");
+      console.log('LEAD CAPTURED', booking);   // demo: leads would post to CRM here
+      booking = null;
+      chips(["💲 What do you charge?","🕐 What are your hours?"], onChip);
+    }
+  }
+
+  /* ---- Answering ---- */
+  function kbAnswer(q){
+    q = q.toLowerCase();
+    if (/(book|appoint|schedule|reserve|slot)/.test(q)) return 'BOOK';
+    if (/(price|cost|charge|fee|how much|\$)/.test(q)) return KB.prices;
+    if (/(hour|open|close|when|time)/.test(q)) return KB.hours;
+    if (/(insur|delta|metlife|cigna|aetna|ppo|coverage|member)/.test(q)) return KB.insurance;
+    if (/(whiten|bleach|brighter|stain)/.test(q)) return KB.whitening;
+    if (/(implant|missing tooth|denture|bridge)/.test(q)) return KB.implants;
+    if (/(emergency|pain|broke|chipped|ache|swollen|urgent)/.test(q)) return KB.emergency;
+    if (/(where|address|location|parking|directions)/.test(q)) return KB.location;
+    if (/(kid|child|son|daughter|toddler)/.test(q)) return KB.kids;
+    return null;
+  }
+
+  async function answer(text){
+    // Booking flow has priority
+    if (booking && (booking.step==='name' || booking.step==='phone')) return bookingInput(text);
+
+    const kb = kbAnswer(text);
+    if (kb === 'BOOK') return startBooking();
+
+    history.push({role:'user', content:text});
+    // Try live AI first
+    try {
+      const ctrl = new AbortController(); setTimeout(()=>ctrl.abort(), 12000);
+      const r = await fetch('/.netlify/functions/chat', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({messages: history.slice(-8)}), signal: ctrl.signal
+      });
+      if (r.ok){
+        const d = await r.json();
+        if (d.reply){
+          history.push({role:'assistant', content:d.reply});
+          await botMsg(d.reply);
+          if (d.suggestBooking) chips(["📅 Yes, book me in"], onChip);
+          return;
+        }
+      }
+    } catch(e){ /* fall through to demo mode */ }
+
+    // Demo mode fallback (scripted, typing effect)
+    const reply = kb || KB.default;
+    history.push({role:'assistant', content:reply});
+    await botMsg(reply);
+    if (kb && kb !== KB.hours && kb !== KB.location) chips(["📅 Book an appointment"], onChip);
+  }
+
+  function onChip(label){
+    userMsg(label);
+    const clean = label.replace(/^[^\w]+\s*/,'');
+    if (/book/i.test(clean)) startBooking(); else answer(clean);
+  }
+
+  async function send(){
+    const text = input.value.trim();
+    if (!text || busy) return;
+    const now = Date.now();
+    if (now - lastSent < 2500 || sentCount > 25){ return; }   // gentle rate limit
+    lastSent = now; sentCount++;
+    input.value=''; userMsg(text);
+    busy = true; await answer(text); busy = false;
+  }
+
+  async function openPanel(mode){
+    panel.classList.add('open');
+    if (!started){
+      started = true;
+      await botMsg("Hi! 👋 I'm the Clearbay assistant. I can answer questions about our services, prices and hours — and book your appointment right here in chat.");
+      chips(SUGGESTED, onChip);
+    }
+    if (mode === 'book' && !booking) { setTimeout(()=>{ userMsg("Book an appointment"); startBooking(); }, started ? 300 : 1800); }
+    input.focus();
+  }
+
+  document.getElementById('chat-fab').onclick = () => panel.classList.contains('open') ? panel.classList.remove('open') : openPanel();
+  document.getElementById('chat-send').onclick = send;
+  input.addEventListener('keydown', e => e.key==='Enter' && send());
+
+  return { open: openPanel };
+})();
+</script>
+</body>
+</html>

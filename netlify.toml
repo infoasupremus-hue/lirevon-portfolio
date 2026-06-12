@@ -1,0 +1,6 @@
+# Netlify config for A1 — set "Base directory" to apps/a1-clearbay-dental in the Netlify UI,
+# or keep base = repo root and use this:
+[build]
+  base = "apps/a1-clearbay-dental"
+  publish = "site"
+  functions = "functions"

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lirevon — AI Demos That Actually Work</title>
+<meta name="description" content="Live AI builds by Lirevon: chatbots, agents, automation dashboards and AI web apps. Every demo is deployed, clickable and built like real client work.">
+<meta property="og:title" content="Lirevon — AI Demos That Actually Work">
+<meta property="og:description" content="A live portfolio of AI chatbots, agents and dashboards. Click any demo — they all really work.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%234f46e5'/><text x='50' y='72' font-size='60' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>L</text></svg>">
+<style>
+:root{
+  --indigo:#4f46e5; --indigo-dark:#3730a3; --indigo-light:#eef2ff;
+  --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f8fafc; --white:#fff;
+  --radius:16px; --shadow:0 8px 30px rgba(15,23,42,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+a{text-decoration:none}
+
+/* Header */
+.top{background:var(--ink);color:#fff;padding:64px 0 56px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:38px}
+.brand .mark{width:38px;height:38px;border-radius:10px;background:var(--indigo);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem}
+.brand b{font-size:1.15rem;letter-spacing:-.01em}
+.top h1{font-size:2.6rem;letter-spacing:-.03em;max-width:22ch;line-height:1.15}
+.top h1 em{color:#a5b4fc;font-style:normal}
+.top p.sub{color:#94a3b8;font-size:1.1rem;margin-top:16px;max-width:58ch}
+.stats{display:flex;gap:38px;margin-top:34px;flex-wrap:wrap}
+.stat b{font-size:1.6rem;display:block;color:#a5b4fc}
+.stat span{font-size:.85rem;color:#94a3b8}
+
+/* Filter */
+.filters{position:sticky;top:0;background:rgba(248,250,252,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:14px 0;z-index:10}
+.filters .wrap{display:flex;gap:9px;flex-wrap:wrap}
+.f{border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 16px;font-size:.86rem;font-weight:600;cursor:pointer;transition:.15s}
+.f:hover{border-color:var(--indigo);color:var(--indigo)}
+.f.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+
+/* Cards */
+main{padding:46px 0 70px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:24px}
+.case{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .15s}
+.case:hover{transform:translateY(-3px)}
+.case-top{padding:22px 24px 0;display:flex;justify-content:space-between;align-items:center}
+.case-brand{font-weight:800;font-size:1.12rem;letter-spacing:-.01em}
+.tag{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;background:var(--indigo-light);color:var(--indigo-dark);padding:4px 10px;border-radius:999px}
+.case-body{padding:14px 24px 22px;flex:1;display:flex;flex-direction:column;gap:12px}
+.case-body .prob{color:var(--muted);font-size:.92rem}
+.case-body .built{font-size:.92rem}
+.metrics{display:flex;gap:10px}
+.metric{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center}
+.metric b{display:block;color:var(--indigo);font-size:1.02rem}
+.metric span{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.stack{font-size:.78rem;color:var(--muted)}
+.case-actions{margin-top:auto;display:flex;gap:10px}
+.view{flex:1;text-align:center;background:var(--indigo);color:#fff;font-weight:700;font-size:.92rem;padding:11px;border-radius:10px;transition:background .15s}
+.view:hover{background:var(--indigo-dark)}
+.view.soon{background:#e2e8f0;color:#94a3b8;pointer-events:none}
+.empty{text-align:center;color:var(--muted);padding:60px 0;display:none}
+
+/* CTA + footer */
+.cta{background:var(--indigo);border-radius:var(--radius);color:#fff;padding:44px;text-align:center;margin-top:54px}
+.cta h2{font-size:1.7rem;letter-spacing:-.02em}
+.cta p{opacity:.85;margin:10px 0 22px}
+.cta a{background:#fff;color:var(--indigo-dark);font-weight:800;padding:13px 30px;border-radius:999px;display:inline-block}
+footer{padding:30px 0 40px;color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:640px){.top h1{font-size:1.9rem}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <div class="brand"><span class="mark">L</span><b>Lirevon</b></div>
+    <h1>AI demos that <em>actually work</em> — click anything.</h1>
+    <p class="sub">Every project below is live. Real chat, real booking flows, real dashboards — built the same way I build for clients. Brands are fictional; the engineering is not.</p>
+    <div class="stats">
+      <div class="stat"><b id="st-live">0</b><span>Live demos</span></div>
+      <div class="stat"><b id="st-ind">0</b><span>Industries covered</span></div>
+      <div class="stat"><b>100%</b><span>Clickable, no mockups</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="filters"><div class="wrap" id="filterbar"></div></div>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty">Nothing in this industry yet — it's on the build queue.</p>
+
+  <div class="cta">
+    <h2>Want one of these for your business?</h2>
+    <p>Most of these demos were built in days, not months. Yours can be next.</p>
+    <a href="mailto:hello@lirevon.dev">Get in touch</a>
+  </div>
+</main>
+
+<footer class="wrap">
+  <span>© 2026 Lirevon — AI development studio</span>
+  <span>All client brands shown are fictional concept builds for demonstration.</span>
+</footer>
+
+<script>
+/* ====== CASE STUDIES — the factory appends one entry per shipped demo ====== */
+const CASES = [
+  {
+    id:"A1", brand:"Clearbay Dental Studio", industry:"Healthcare",
+    problem:"Front desk missing 30+ calls a week; patients want answers and bookings after hours.",
+    built:"Embedded AI chat widget that answers services, prices and insurance — then books the appointment and captures the lead, right in chat.",
+    stack:"DeepSeek V4 Flash · Serverless functions · Vanilla JS widget",
+    metrics:[["<60s","to booked visit"],["24/7","always answering"],["10/10","flows clickable"]],
+    url:"", status:"building"
+  }
+];
+/* =========================================================================== */
+
+const grid = document.getElementById('grid');
+const bar = document.getElementById('filterbar');
+const industries = ["All", ...new Set(CASES.map(c => c.industry))];
+let active = "All";
+
+function render(){
+  grid.innerHTML = "";
+  const list = CASES.filter(c => active==="All" || c.industry===active);
+  document.getElementById('empty').style.display = list.length ? "none" : "block";
+  for (const c of list){
+    const live = c.status === "live" && c.url;
+    const card = document.createElement('div');
+    card.className = "case";
+    card.innerHTML = `
+      <div class="case-top"><span class="case-brand">${c.brand}</span><span class="tag">${c.industry}</span></div>
+      <div class="case-body">
+        <p class="prob"><b>Problem:</b> ${c.problem}</p>
+        <p class="built"><b>Built:</b> ${c.built}</p>
+        <div class="metrics">${c.metrics.map(([v,l])=>`<div class="metric"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+        <p class="stack">${c.stack}</p>
+        <div class="case-actions">
+          ${live ? `<a class="view" href="${c.url}" target="_blank" rel="noopener">View live demo →</a>`
+                 : `<span class="view soon">Deploying — live shortly</span>`}
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  }
+}
+function renderFilters(){
+  bar.innerHTML = "";
+  for (const ind of industries){
+    const b = document.createElement('button');
+    b.className = "f" + (ind===active ? " on" : "");
+    b.textContent = ind;
+    b.onclick = () => { active = ind; renderFilters(); render(); };
+    bar.appendChild(b);
+  }
+}
+document.getElementById('st-live').textContent = CASES.filter(c=>c.status==="live").length;
+document.getElementById('st-ind').textContent = new Set(CASES.map(c=>c.industry)).size;
+renderFilters(); render();
+</script>
+</body>
+</html>
