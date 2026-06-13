@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klaravo — AI Lead Qualification Agent</title>
+<meta name="description" content="Klaravo is an AI agent that reads every inbound lead, reasons through it step by step, and returns a BANT score with a recommended next move. Watch it think in real time.">
+<meta property="og:title" content="Klaravo — AI Lead Qualification Agent">
+<meta property="og:description" content="Paste a lead, watch the agent plan, reason and score it live — then hand your reps a ranked, ready-to-act shortlist.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%238b5cf6'/><path d='M30 22h13v25l18-25h15L70 47l13 31H67L56 53l-13 17v8H30z' fill='white'/></svg>">
+<style>
+:root{
+  --bg:#0b1120; --panel:#131c30; --panel-2:#16203a; --line:#243049; --line-soft:#1c2740;
+  --ink:#e7ecf5; --muted:#93a1bd; --faint:#64748b;
+  --violet:#8b5cf6; --violet-light:#a78bfa; --violet-dim:#2a2350;
+  --hot:#34d399; --warm:#fbbf24; --cold:#7c8aa5;
+  --pos:#34d399; --neg:#f87171; --neutral:#60a5fa;
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+.mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}
+button{font-family:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#26324c;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* Top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--line);background:rgba(11,17,32,.86);backdrop-filter:blur(8px);position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:11px}
+.brand .mark{width:34px;height:34px;border-radius:9px;background:var(--violet);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:1.1rem;box-shadow:0 4px 16px rgba(139,92,246,.45)}
+.brand b{font-size:1.12rem;letter-spacing:-.01em}
+.brand .tag{font-size:.72rem;color:var(--muted);font-weight:600;border-left:1px solid var(--line);padding-left:11px;margin-left:3px}
+.top-right{display:flex;align-items:center;gap:14px}
+.workspace-pill{display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:6px 13px;border-radius:999px}
+.workspace-pill .live-dot{width:8px;height:8px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+.mode-pill{font-size:.7rem;font-weight:700;letter-spacing:.04em;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+
+/* App shell */
+.app{display:grid;grid-template-columns:340px 1fr;height:calc(100vh - 63px);overflow:hidden}
+@media(max-width:880px){.app{grid-template-columns:1fr;height:auto;overflow:visible}}
+
+/* Inbox */
+.inbox{border-right:1px solid var(--line);background:#0e1628;display:flex;flex-direction:column;min-height:0}
+.inbox-head{padding:18px 20px 12px;border-bottom:1px solid var(--line-soft)}
+.inbox-head h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
+.inbox-head .count{color:var(--violet-light)}
+.btn-custom{margin-top:13px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--violet-dim);color:var(--violet-light);border:1px solid #3a3170;border-radius:10px;padding:11px;font-weight:700;font-size:.86rem;cursor:pointer;transition:.15s}
+.btn-custom:hover{background:#332a63;border-color:var(--violet)}
+.lead-list{overflow-y:auto;flex:1;padding:10px;min-height:0}
+@media(max-width:880px){.lead-list{max-height:340px}}
+.lead{padding:13px 14px;border:1px solid var(--line-soft);border-radius:12px;margin-bottom:9px;cursor:pointer;transition:.13s;background:var(--panel)}
+.lead:hover{border-color:#34406a;transform:translateY(-1px)}
+.lead.sel{border-color:var(--violet);background:var(--panel-2);box-shadow:0 0 0 1px var(--violet) inset}
+.lead-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px}
+.lead-co{font-weight:700;font-size:.95rem;letter-spacing:-.01em}
+.lead-meta{font-size:.76rem;color:var(--faint);margin-bottom:7px}
+.lead-snip{font-size:.82rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lead-foot{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+.src{font-size:.7rem;color:var(--faint);background:#0c1426;border:1px solid var(--line-soft);padding:2px 8px;border-radius:6px}
+.tierbadge{font-size:.68rem;font-weight:800;letter-spacing:.05em;padding:3px 9px;border-radius:6px}
+.tierbadge.new{background:#0c1426;color:var(--faint);border:1px dashed var(--line)}
+.tierbadge.HOT{background:rgba(52,211,153,.13);color:var(--hot)}
+.tierbadge.WARM{background:rgba(251,191,36,.13);color:var(--warm)}
+.tierbadge.COLD{background:rgba(124,138,165,.15);color:var(--cold)}
+
+/* Main */
+.main{overflow-y:auto;min-height:0;padding:26px 30px 40px}
+@media(max-width:880px){.main{padding:22px 18px 34px}}
+
+/* Empty / hero state */
+.hero{max-width:680px}
+.hero .eyebrow{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--violet-light);background:var(--violet-dim);border:1px solid #352b66;padding:5px 12px;border-radius:999px;margin-bottom:18px}
+.hero h1{font-size:2.1rem;letter-spacing:-.025em;line-height:1.12;margin-bottom:14px}
+.hero h1 em{color:var(--violet-light);font-style:normal}
+.hero p.lead-in{color:var(--muted);font-size:1.05rem;max-width:56ch;margin-bottom:24px}
+.howrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:26px}
+@media(max-width:560px){.howrow{grid-template-columns:1fr}}
+.howcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.howcard .n{width:26px;height:26px;border-radius:7px;background:var(--violet-dim);color:var(--violet-light);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.85rem;margin-bottom:10px}
+.howcard h4{font-size:.9rem;margin-bottom:4px}
+.howcard p{font-size:.8rem;color:var(--muted)}
+.icp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:8px}
+.icp h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
+.icp ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.icp li{font-size:.8rem;color:var(--ink);background:#0c1426;border:1px solid var(--line-soft);padding:6px 11px;border-radius:8px}
+.icp li b{color:var(--violet-light)}
+.empty-hint{margin-top:22px;color:var(--faint);font-size:.86rem}
+
+/* Lead detail header */
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+.detail-co h2{font-size:1.5rem;letter-spacing:-.02em}
+.detail-co .sub{color:var(--muted);font-size:.9rem;margin-top:3px}
+.detail-co .sub b{color:var(--ink);font-weight:600}
+.qualify-btn{background:var(--violet);color:#fff;border:none;border-radius:11px;padding:13px 22px;font-weight:700;font-size:.95rem;cursor:pointer;display:inline-flex;align-items:center;gap:9px;box-shadow:0 6px 22px rgba(139,92,246,.4);transition:.15s;white-space:nowrap}
+.qualify-btn:hover{background:#7c4ff0;transform:translateY(-1px)}
+.qualify-btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+.msg-box{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--violet);border-radius:0 12px 12px 0;padding:15px 18px;margin-bottom:22px}
+.msg-box .from{font-size:.74rem;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.msg-box p{color:var(--ink);font-size:.95rem;font-style:italic}
+
+/* Reasoning console */
+.console{background:#0c1426;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:22px}
+.console-head{display:flex;align-items:center;gap:9px;padding:12px 16px;border-bottom:1px solid var(--line-soft);background:#0a1120}
+.console-head .dots{display:flex;gap:6px}
+.console-head .dots i{width:11px;height:11px;border-radius:50%;display:block}
+.console-head .dots i:nth-child(1){background:#f87171}.console-head .dots i:nth-child(2){background:#fbbf24}.console-head .dots i:nth-child(3){background:#34d399}
+.console-head .title{font-size:.8rem;color:var(--muted);font-weight:600}
+.console-head .phase{margin-left:auto;font-size:.72rem;color:var(--violet-light);font-weight:700;letter-spacing:.04em}
+.console-body{padding:16px 18px;font-size:.86rem;min-height:80px}
+.plan-block{margin-bottom:6px}
+.plan-line{color:var(--muted);padding:3px 0;opacity:0;transform:translateX(-6px);animation:slidein .3s forwards}
+.plan-line .pfx{color:var(--violet-light)}
+@keyframes slidein{to{opacity:1;transform:none}}
+.step{display:flex;gap:11px;padding:9px 0;border-top:1px dashed var(--line-soft);opacity:0;animation:fadein .35s forwards}
+.step:first-child{border-top:none}
+@keyframes fadein{to{opacity:1}}
+.step .ic{flex-shrink:0;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;margin-top:2px}
+.step .ic.run{border:2px solid var(--line);border-top-color:var(--violet-light);animation:spin .7s linear infinite}
+.step .ic.done.pos{background:rgba(52,211,153,.16);color:var(--pos)}
+.step .ic.done.neg{background:rgba(248,113,113,.16);color:var(--neg)}
+.step .ic.done.neutral{background:rgba(96,165,250,.16);color:var(--neutral)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.step .stext .st-title{font-weight:700;font-size:.84rem}
+.step .stext .st-find{color:var(--muted);font-size:.83rem;margin-top:1px}
+.step .stext .st-find .hl{color:var(--ink);font-weight:600}
+.cursor-blink{display:inline-block;width:8px;height:14px;background:var(--violet-light);margin-left:2px;vertical-align:-2px;animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Result scorecard */
+.result{opacity:0;animation:fadein .45s forwards}
+.score-row{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:16px}
+@media(max-width:560px){.score-row{grid-template-columns:1fr;text-align:center;gap:14px}}
+.gauge{position:relative;width:128px;height:128px;margin:0 auto}
+.gauge svg{transform:rotate(-90deg)}
+.gauge .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge .val b{font-size:2.1rem;line-height:1;letter-spacing:-.03em}
+.gauge .val span{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:3px}
+.verdict h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.tier-lg{display:inline-flex;align-items:center;gap:9px;font-size:1.35rem;font-weight:800;letter-spacing:-.01em;padding:7px 16px;border-radius:10px;margin-bottom:10px}
+.tier-lg.HOT{background:rgba(52,211,153,.14);color:var(--hot)}
+.tier-lg.WARM{background:rgba(251,191,36,.14);color:var(--warm)}
+.tier-lg.COLD{background:rgba(124,138,165,.16);color:var(--cold)}
+.verdict p{color:var(--muted);font-size:.9rem;max-width:48ch}
+.verdict p b{color:var(--ink);font-weight:600}
+
+.bant{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:680px){.bant{grid-template-columns:repeat(2,1fr)}}
+.bant-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px}
+.bant-card .lab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.bant-card .lab .k{font-size:.78rem;font-weight:700;letter-spacing:.02em}
+.bant-card .lab .v{font-size:.82rem;font-weight:800}
+.bar{height:6px;background:#0c1426;border-radius:4px;overflow:hidden;margin-bottom:9px}
+.bar i{display:block;height:100%;border-radius:4px;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bant-card .note{font-size:.76rem;color:var(--muted);line-height:1.45}
+
+.sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:680px){.sig-grid{grid-template-columns:1fr}}
+.sig{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.sig h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;margin-bottom:11px;display:flex;align-items:center;gap:7px}
+.sig.good h4{color:var(--pos)}.sig.watch h4{color:var(--neg)}
+.sig ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.sig li{font-size:.85rem;color:var(--ink);display:flex;gap:9px;align-items:flex-start}
+.sig li .mk{flex-shrink:0;margin-top:1px}
+.sig.good li .mk{color:var(--pos)}.sig.watch li .mk{color:var(--neg)}
+
+.action{background:var(--violet-dim);border:1px solid #352b66;border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.action h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--violet-light);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.action p{font-size:.95rem;color:var(--ink)}
+
+.reply{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.reply-head{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line-soft)}
+.reply-head h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.copy-btn{background:#0c1426;border:1px solid var(--line);color:var(--muted);font-size:.76rem;font-weight:600;padding:6px 12px;border-radius:8px;cursor:pointer;transition:.13s}
+.copy-btn:hover{border-color:var(--violet);color:var(--violet-light)}
+.reply-body{padding:16px 18px;white-space:pre-wrap;font-size:.88rem;color:var(--ink);line-height:1.6}
+.requalify{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.ghost-btn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:10px 18px;font-weight:600;font-size:.86rem;cursor:pointer;transition:.13s}
+.ghost-btn:hover{border-color:var(--violet);color:var(--violet-light)}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(6,10,20,.72);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:100%;max-width:520px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.modal h3{font-size:1.2rem;letter-spacing:-.01em;margin-bottom:4px}
+.modal .mdesc{color:var(--muted);font-size:.88rem;margin-bottom:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field input,.field textarea{width:100%;background:#0c1426;border:1px solid var(--line);border-radius:10px;padding:11px 13px;color:var(--ink);font-size:.9rem;font-family:inherit;outline:none;transition:.13s}
+.field input:focus,.field textarea:focus{border-color:var(--violet)}
+.field textarea{resize:vertical;min-height:96px}
+.field .hintrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.samp{font-size:.74rem;color:var(--violet-light);background:var(--violet-dim);border:1px solid #352b66;padding:5px 10px;border-radius:7px;cursor:pointer}
+.samp:hover{background:#332a63}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.modal-actions .ghost-btn{padding:11px 18px}
+
+/* Footer */
+.appfoot{border-top:1px solid var(--line);padding:16px 24px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.appfoot .demo-label{font-size:.78rem;color:var(--faint)}
+.appfoot .demo-label b{color:var(--muted);font-weight:600}
+.appfoot a{color:var(--violet-light);text-decoration:none}
+
+.tier-emoji{font-size:1.15rem}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="mark">K</span>
+    <b>Klaravo</b>
+    <span class="tag">AI Lead Qualification Agent</span>
+  </div>
+  <div class="top-right">
+    <span class="mode-pill" id="modePill">checking…</span>
+    <span class="workspace-pill"><span class="live-dot"></span>Demo workspace</span>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- Inbox -->
+  <aside class="inbox">
+    <div class="inbox-head">
+      <h2>Inbound leads <span class="count" id="leadCount"></span></h2>
+      <button class="btn-custom" id="openCustom">＋ Qualify your own lead</button>
+    </div>
+    <div class="lead-list" id="leadList"></div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main" id="main"></main>
+
+</div>
+
+<footer class="appfoot">
+  <span class="demo-label">Concept build by <b>Lirevon</b> — Klaravo is a fictional brand, shown with sample data for demonstration.</span>
+  <span class="demo-label">All companies in the inbox are invented · <a href="https://lirevon-hub.vercel.app" target="_blank" rel="noopener">See more demos →</a></span>
+</footer>
+
+<!-- Custom lead modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3>Qualify your own lead</h3>
+    <p class="mdesc">Paste a real (or made-up) inbound inquiry. The agent will reason through it and score it live — works even without an API key.</p>
+    <div class="field">
+      <label for="cCompany">Company name</label>
+      <input id="cCompany" type="text" maxlength="120" placeholder="e.g. Northgate Manufacturing">
+    </div>
+    <div class="field">
+      <label for="cEmployees">Company size <span style="color:var(--faint);font-weight:400">(optional)</span></label>
+      <input id="cEmployees" type="text" maxlength="40" placeholder="e.g. 250 employees">
+    </div>
+    <div class="field">
+      <label for="cMessage">Their inquiry message</label>
+      <textarea id="cMessage" maxlength="1200" placeholder="What did they write in your contact form or email?"></textarea>
+      <div class="hintrow">
+        <span class="samp" data-s="hot">Try a hot lead</span>
+        <span class="samp" data-s="warm">Try a warm lead</span>
+        <span class="samp" data-s="cold">Try a tyre-kicker</span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="cCancel">Cancel</button>
+      <button class="qualify-btn" id="cRun">⚡ Run the agent</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   Klaravo — AI Lead Qualification Agent (single-file demo)
+   Live mode  : POST /api/qualify -> DeepSeek V4 Flash returns structured JSON
+   Demo mode  : a local agent reasons with heuristics (no key needed)
+   Either way the plan -> execute -> score animation is identical.
+   ========================================================================= */
+
+/* ---------- Seeded inbound leads (all fictional) ---------- */
+const LEADS = [
+  {
+    id:"veraline", company:"Veraline Interiors", region:"Austin, TX",
+    employees:"140 employees", industry:"Interior design", role:"Dana Whitfield · VP of Sales",
+    source:"Pricing-page form",
+    message:"We're scaling our sales team and our reps just can't keep up with website inquiries — about 600 a month right now. Budget's approved for this quarter and we'd want to be live within a month. Can we get a demo this week?",
+    demo:{
+      score:88, tier:"HOT",
+      bant:{
+        budget:{score:90,note:"“Budget's approved for this quarter” — funds are committed, not hypothetical."},
+        authority:{score:85,note:"Sender is VP of Sales — owns the number and the buying decision."},
+        need:{score:95,note:"600 inquiries/month and reps “can't keep up” — quantified, urgent pain."},
+        timeline:{score:88,note:"Wants to be “live within a month” and asks for a demo this week."}
+      },
+      steps:[
+        {title:"Firmographics & ICP fit",finding:"140 employees, interior design, Austin TX — inside the 50–1,000 band with a real inbound sales team.",signal:"pos"},
+        {title:"Intent & urgency signals",finding:"“600 inquiries a month” and “can't keep up” = quantified, active pain. Asking for a demo <hl>this week</hl>.",signal:"pos"},
+        {title:"Budget & authority",finding:"“Budget's approved” + a <hl>VP of Sales</hl> sender means money and decision power are both present.",signal:"pos"},
+        {title:"Time-to-decision",finding:"“Live within a month” points to a <hl>≤30-day</hl> cycle — fast for a mid-market deal.",signal:"pos"},
+        {title:"BANT composite & routing",finding:"All four pillars strong → <hl>88/100, HOT</hl>. Clear fast-track.",signal:"pos"}
+      ],
+      positives:["Budget already approved for this quarter","VP-level sender — decision authority","Quantified pain: 600 inquiries/month","Explicit ≤30-day timeline"],
+      watchouts:["Confirm they have a CRM the agent can write back to","No headcount budget figure yet — size the seat count on the call"],
+      recommendation:"Route to a senior AE today. Book the demo within 48 hours and come ready with mid-market pricing — this lead is ready to buy, speed is the only risk.",
+      reply:"Hi Dana,\n\nThanks for reaching out — 600 inquiries a month is exactly where Klaravo earns its keep, and a one-month go-live is very doable.\n\nI've blocked two slots this week for a 30-minute working demo on your real inbound flow. Would Thursday 10:00 or Friday 2:00 CT suit you?\n\nTalk soon,\nThe Klaravo team"
+    }
+  },
+  {
+    id:"stridepoint", company:"Stridepoint", region:"Boston, MA",
+    employees:"~90 employees · Series B", industry:"B2B SaaS", role:"Marcus Bell · RevOps Lead",
+    source:"“Talk to sales”",
+    message:"We're hiring 10 AEs this quarter and our inbound routing is a mess. We have budget allocated. Who handles enterprise pricing, and do you have a SOC 2 report we can put through our security review?",
+    demo:{
+      score:84, tier:"HOT",
+      bant:{
+        budget:{score:88,note:"“Budget allocated” — earmarked spend, ready to deploy."},
+        authority:{score:80,note:"RevOps Lead — owns tooling and routing decisions, strong influence."},
+        need:{score:90,note:"Scaling AE team + “routing is a mess” = acute operational pain."},
+        timeline:{score:78,note:"“This quarter” hiring wave anchors a ~90-day window."}
+      },
+      steps:[
+        {title:"Firmographics & ICP fit",finding:"~90-person Series B SaaS in Boston — squarely in ICP and a sophisticated buyer.",signal:"pos"},
+        {title:"Intent & urgency signals",finding:"Hiring <hl>10 AEs this quarter</hl> and routing “is a mess” — strong, time-boxed need.",signal:"pos"},
+        {title:"Budget & authority",finding:"“Budget allocated” and a RevOps owner. Asking about enterprise pricing = serious evaluation.",signal:"pos"},
+        {title:"Time-to-decision",finding:"Quarter-aligned hiring sets a ~90-day window. Security review may add a step.",signal:"neutral"},
+        {title:"BANT composite & routing",finding:"Strong across the board → <hl>84/100, HOT</hl>. Loop in security early.",signal:"pos"}
+      ],
+      positives:["Budget already allocated","Scaling 10 AEs — urgent, concrete trigger","Asking enterprise pricing = high-intent","Sophisticated RevOps buyer"],
+      watchouts:["SOC 2 / security review will gate the deal — send the report now","RevOps Lead may need a VP/CFO sign-off on enterprise spend"],
+      recommendation:"Route to enterprise AE and attach the SOC 2 report to the first reply so the security review starts in parallel. Speed + compliance readiness wins this one.",
+      reply:"Hi Marcus,\n\nGreat timing — onboarding 10 AEs is exactly when messy inbound routing starts costing real pipeline.\n\nI'm attaching our SOC 2 Type II report so your security team can start their review right away, and I'll bring enterprise pricing to a call. Does early next week work for 30 minutes?\n\nBest,\nThe Klaravo team"
+    }
+  },
+  {
+    id:"meadowgrove", company:"Meadowgrove Foods", region:"Columbus, OH",
+    employees:"~320 employees", industry:"Consumer packaged goods", role:"Priya Nadeem · Marketing Ops Manager",
+    source:"Webinar follow-up",
+    message:"Our RevOps director asked me to evaluate lead-scoring tools. We're on Salesforce and comparing three vendors, with a decision expected in about 60 days.",
+    demo:{
+      score:64, tier:"WARM",
+      bant:{
+        budget:{score:60,note:"No budget stated, but a funded evaluation usually means spend exists."},
+        authority:{score:50,note:"Sender is the evaluator; the RevOps director is the real decision-maker."},
+        need:{score:72,note:"Active project to buy lead-scoring — genuine need, just not on fire."},
+        timeline:{score:66,note:"“Decision in ~60 days” — a clear but unhurried window."}
+      },
+      steps:[
+        {title:"Firmographics & ICP fit",finding:"320-person CPG on Salesforce — good size and a CRM the agent can plug into.",signal:"pos"},
+        {title:"Intent & urgency signals",finding:"A formal evaluation (“comparing three vendors”) — real intent, but a <hl>competitive</hl> process.",signal:"neutral"},
+        {title:"Budget & authority",finding:"Sender was <hl>asked to evaluate</hl> — she's the champion, not the owner. Map to the RevOps director.",signal:"neutral"},
+        {title:"Time-to-decision",finding:"~60-day decision window — steady, not urgent.",signal:"neutral"},
+        {title:"BANT composite & routing",finding:"Solid need, split authority, mid timeline → <hl>64/100, WARM</hl>.",signal:"neutral"}
+      ],
+      positives:["Active, funded evaluation underway","Salesforce in place — clean integration path","Clear ~60-day decision date"],
+      watchouts:["Three-vendor bake-off — you're being compared","Champion isn't the decision-maker — get to the RevOps director","No budget figure confirmed yet"],
+      recommendation:"Nurture with a tailored Salesforce-integration walkthrough and arm Priya to sell internally. Ask for a 15-minute call that includes the RevOps director within two weeks.",
+      reply:"Hi Priya,\n\nHappy to help with your evaluation. Since you're on Salesforce, I'll put together a short side-by-side of how Klaravo scores and writes back to leads inside SFDC — useful to share with your RevOps director too.\n\nCould we grab 15 minutes next week, ideally with him on the call?\n\nThanks,\nThe Klaravo team"
+    }
+  },
+  {
+    id:"pillarvine", company:"Pillar & Vine", region:"Denver, CO",
+    employees:"~45 employees", industry:"Marketing agency", role:"Theo Marsh · Founder",
+    source:"Contact form",
+    message:"Love the concept. We run demand-gen for about 20 clients and might want to resell this. Do you have a partner or agency program?",
+    demo:{
+      score:58, tier:"WARM",
+      bant:{
+        budget:{score:55,note:"Reseller motion — revenue is indirect, through their client base."},
+        authority:{score:80,note:"Founder — full authority, but for a partnership, not a single seat."},
+        need:{score:50,note:"Interest is real but it's a channel play, not an urgent internal pain."},
+        timeline:{score:40,note:"No timeline given — exploratory."}
+      },
+      steps:[
+        {title:"Firmographics & ICP fit",finding:"45-person agency managing ~20 clients — off the core ICP, but a potential <hl>channel partner</hl>.",signal:"neutral"},
+        {title:"Intent & urgency signals",finding:"“Might want to resell” — warm interest, but exploratory and no trigger event.",signal:"neutral"},
+        {title:"Budget & authority",finding:"Founder is writing (full authority) — but the ask is a <hl>partner program</hl>, not a purchase.",signal:"neutral"},
+        {title:"Time-to-decision",finding:"No timeline stated — treat as top-of-funnel for the partnerships track.",signal:"neg"},
+        {title:"BANT composite & routing",finding:"Right person, wrong motion for direct sales → <hl>58/100, WARM</hl>. Send to partnerships.",signal:"neutral"}
+      ],
+      positives:["Founder-level contact — full authority","Access to ~20 downstream clients via reseller","Genuinely likes the product"],
+      watchouts:["This is a partner deal, not a seat sale — different team, different margin","No timeline or commitment signal yet"],
+      recommendation:"Don't push direct sales. Route to partnerships with a one-pager on the agency/reseller program, and offer a call to scope a pilot with one or two of their clients.",
+      reply:"Hi Theo,\n\nLove that you're thinking channel — agencies are some of our best partners. We do have an agency program with margin tiers and white-glove onboarding for your clients.\n\nI'll send the partner one-pager over. Want to hop on a quick call to pick one client for a pilot?\n\nCheers,\nThe Klaravo team"
+    }
+  },
+  {
+    id:"tindleroe", company:"Tindle & Roe LLP", region:"Remote",
+    employees:"~6 employees", industry:"Law firm", role:"Sandra (contact form)",
+    source:"Newsletter link",
+    message:"Just curious what this costs. Looking around for now, no rush.",
+    demo:{
+      score:22, tier:"COLD",
+      bant:{
+        budget:{score:20,note:"No budget signal — a price-curiosity ping."},
+        authority:{score:30,note:"Unknown role; small firm, likely informal buying."},
+        need:{score:25,note:"“Looking around” — no stated problem to solve."},
+        timeline:{score:15,note:"“No rush” — explicitly not in-market."}
+      },
+      steps:[
+        {title:"Firmographics & ICP fit",finding:"~6-person law firm — <hl>below the ICP band</hl> and unlikely to run an inbound sales team.",signal:"neg"},
+        {title:"Intent & urgency signals",finding:"“Just curious” and “looking around” — classic low-intent browsing.",signal:"neg"},
+        {title:"Budget & authority",finding:"No budget mentioned; role unknown. Nothing to act on yet.",signal:"neg"},
+        {title:"Time-to-decision",finding:"“No rush” — not in a buying window.",signal:"neg"},
+        {title:"BANT composite & routing",finding:"Weak on all four → <hl>22/100, COLD</hl>. Don't burn an AE on it.",signal:"neg"}
+      ],
+      positives:["Engaged with the newsletter — some awareness"],
+      watchouts:["Below ICP size","No budget, need or timeline signal","“No rush” = not in-market"],
+      recommendation:"Do not route to an AE. Send self-serve pricing and add to a low-touch nurture sequence; re-score automatically if they re-engage with intent.",
+      reply:"Hi Sandra,\n\nThanks for the interest! Here's a link to our pricing so you can browse at your own pace, plus a 2-minute overview video.\n\nWhenever you're ready to go deeper, just reply and I'll set up a walkthrough. No rush at all.\n\nBest,\nThe Klaravo team"
+    }
+  },
+  {
+    id:"oakhaven", company:"Oakhaven Unified School District", region:"Public sector",
+    employees:"Education / public", industry:"Education", role:"J. Alvarez (form)",
+    source:"Pricing-page form",
+    message:"Do you offer nonprofit or education pricing? We have a small grant to spend before the end of the year.",
+    demo:{
+      score:31, tier:"COLD",
+      bant:{
+        budget:{score:35,note:"A “small grant” — limited, restricted funds."},
+        authority:{score:30,note:"Procurement role unclear; public-sector buying is committee-driven."},
+        need:{score:30,note:"No inbound-sales use case — outside what the agent solves."},
+        timeline:{score:45,note:"“Before end of year” gives a date, but for the wrong fit."}
+      },
+      steps:[
+        {title:"Firmographics & ICP fit",finding:"A school district — <hl>outside the B2B ICP</hl>; no inbound sales motion to qualify.",signal:"neg"},
+        {title:"Intent & urgency signals",finding:"Question is about discounts, not solving a lead-flow problem.",signal:"neg"},
+        {title:"Budget & authority",finding:"“Small grant” + public procurement — limited budget and a slow, committee process.",signal:"neg"},
+        {title:"Time-to-decision",finding:"“Before end of year” is a real date, but fit is the blocker.",signal:"neutral"},
+        {title:"BANT composite & routing",finding:"Use case is off-target → <hl>31/100, COLD</hl>. Disqualify politely.",signal:"neg"}
+      ],
+      positives:["Has a defined spend deadline (end of year)"],
+      watchouts:["Outside the B2B sales ICP — no inbound team to serve","Grant-limited budget","Public-sector procurement is slow and committee-led"],
+      recommendation:"Politely disqualify for now. Point to self-serve and any education tier; don't allocate AE time. Keep on a newsletter list in case their use case changes.",
+      reply:"Hi there,\n\nThanks for reaching out! Klaravo is built for B2B sales teams handling inbound leads, so it may not be the right fit for a district's needs — I don't want to sell you something that won't help.\n\nIf that ever changes, our self-serve plan is the easiest place to start. Wishing you a smooth year-end!\n\nBest,\nThe Klaravo team"
+    }
+  }
+];
+
+/* The agent's fixed plan (its stated intent before it executes) */
+const PLAN = [
+  "Pull firmographics and match against the Klaravo ICP",
+  "Scan the message for buying-intent and urgency signals",
+  "Assess budget commitment and decision authority",
+  "Estimate the time-to-decision",
+  "Score with the BANT model and recommend the next move"
+];
+
+const SAMPLES = {
+  hot:{company:"Northgate Manufacturing", employees:"260 employees",
+    message:"Our inside sales team is drowning — we get 400+ quote requests a month and lose half to slow follow-up. The CFO signed off on budget and we need something live this quarter. I'm the VP of Revenue. Can we talk this week?"},
+  warm:{company:"Cedar & Co", employees:"110 employees",
+    message:"My director asked me to look into lead-scoring tools. We use HubSpot and are comparing a couple of options. Probably making a decision sometime next quarter."},
+  cold:{company:"Random Browser", employees:"",
+    message:"just wondering how much this is, no real plans yet, mostly curious."}
+};
+
+/* ---------- DOM helpers ---------- */
+const $ = s => document.querySelector(s);
+const main = $("#main");
+const leadList = $("#leadList");
+let selectedId = null;
+let running = false;
+
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hl = s => esc(s).replace(/&lt;hl&gt;(.*?)&lt;\/hl&gt;/g,'<span class="hl">$1</span>');
+const tierEmoji = t => t==="HOT"?"🔥":t==="WARM"?"🌤️":"🧊";
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+/* ---------- Render inbox ---------- */
+function renderInbox(){
+  $("#leadCount").textContent = "· " + LEADS.length;
+  leadList.innerHTML = "";
+  LEADS.forEach(l=>{
+    const tier = l._result ? l._result.tier : null;
+    const div = document.createElement("div");
+    div.className = "lead" + (l.id===selectedId?" sel":"");
+    div.innerHTML =
+      '<div class="lead-top"><span class="lead-co">'+esc(l.company)+'</span>'+
+      '<span class="tierbadge '+(tier||"new")+'">'+(tier?tier:"NEW")+'</span></div>'+
+      '<div class="lead-meta">'+esc(l.region)+' · '+esc(l.employees)+'</div>'+
+      '<div class="lead-snip">'+esc(l.message)+'</div>'+
+      '<div class="lead-foot"><span class="src">'+esc(l.source)+'</span>'+
+      '<span style="font-size:.72rem;color:var(--faint)">'+esc(l.role.split(" · ")[0])+'</span></div>';
+    div.onclick = ()=>{ if(running) return; selectedId=l.id; renderInbox(); renderDetail(l); };
+    leadList.appendChild(div);
+  });
+}
+
+/* ---------- Empty / hero ---------- */
+function renderHero(){
+  main.innerHTML =
+    '<div class="hero">'+
+      '<span class="eyebrow">Agentic lead scoring</span>'+
+      '<h1>Every inbound lead, <em>read, reasoned and scored</em> before a rep touches it.</h1>'+
+      '<p class="lead-in">Klaravo is an AI agent that works your inbound queue the way your best SDR would — it plans its approach, inspects the firmographics and the message, weighs budget, authority, need and timeline, then hands back a score and the next move. Pick a lead on the left and watch it think.</p>'+
+      '<div class="howrow">'+
+        '<div class="howcard"><div class="n">1</div><h4>It plans</h4><p>The agent states the steps it will take before doing anything.</p></div>'+
+        '<div class="howcard"><div class="n">2</div><h4>It executes</h4><p>Each step runs live — pulling signals and tagging them good or risky.</p></div>'+
+        '<div class="howcard"><div class="n">3</div><h4>It scores</h4><p>A BANT scorecard, a tier, the reason why, and a draft reply.</p></div>'+
+      '</div>'+
+      '<div class="icp"><h4>What Klaravo treats as an ideal customer (ICP)</h4>'+
+        '<ul><li><b>B2B</b> companies</li><li><b>50–1,000</b> employees</li><li>Has an <b>inbound sales</b> team</li><li>Uses a <b>CRM</b></li><li><b>Budget owner</b> engaged</li><li>Decision in <b>≤ 90 days</b></li></ul>'+
+      '</div>'+
+      '<p class="empty-hint">← Select an inbound lead, or use <b>“＋ Qualify your own lead”</b> to paste your own.</p>'+
+    '</div>';
+}
+
+/* ---------- Lead detail ---------- */
+function renderDetail(l){
+  main.scrollTop = 0;
+  main.innerHTML =
+    '<div class="detail-head">'+
+      '<div class="detail-co"><h2>'+esc(l.company)+'</h2>'+
+        '<div class="sub"><b>'+esc(l.role)+'</b> · '+esc(l.region)+' · '+esc(l.employees)+' · via '+esc(l.source)+'</div></div>'+
+      '<button class="qualify-btn" id="runBtn">⚡ Qualify with Klaravo AI</button>'+
+    '</div>'+
+    '<div class="msg-box"><div class="from">Their inquiry</div><p>“'+esc(l.message)+'”</p></div>'+
+    '<div id="agentZone"></div>';
+  $("#runBtn").onclick = ()=>runAgent(l);
+  // if already qualified, show result immediately
+  if(l._result){ renderResult(l._result, l); $("#runBtn").textContent="↻ Re-run agent"; }
+}
+
+/* ---------- The agent run (the wow moment) ---------- */
+async function runAgent(l){
+  if(running) return;
+  running = true;
+  const btn = $("#runBtn"); if(btn){ btn.disabled=true; btn.textContent="Agent working…"; }
+  const zone = $("#agentZone");
+  zone.innerHTML =
+    '<div class="console"><div class="console-head"><span class="dots"><i></i><i></i><i></i></span>'+
+    '<span class="title mono">klaravo-agent · '+esc(l.id)+'</span><span class="phase" id="phase">PLANNING</span></div>'+
+    '<div class="console-body mono" id="cbody"><div class="plan-block" id="planBlock"></div><div id="stepBlock"></div></div></div>';
+  const planBlock = $("#planBlock");
+
+  // PHASE 1 — print the plan
+  planBlock.innerHTML = '<div style="color:var(--muted);margin-bottom:6px">▸ Plan for '+esc(l.company)+':</div>';
+  for(let i=0;i<PLAN.length;i++){
+    const line = document.createElement("div");
+    line.className="plan-line"; line.style.animationDelay=(i*0.06)+"s";
+    line.innerHTML='<span class="pfx">'+(i+1)+'.</span> '+esc(PLAN[i]);
+    planBlock.appendChild(line);
+    await sleep(230);
+  }
+  await sleep(350);
+
+  // Resolve the result: try live API, fall back to local agent
+  $("#phase").textContent = "EXECUTING";
+  const result = await resolveResult(l);
+
+  // PHASE 2 — execute steps with spinner -> check
+  const stepBlock = $("#stepBlock");
+  stepBlock.innerHTML = '<div style="color:var(--muted);margin:10px 0 4px">▸ Executing<span class="cursor-blink"></span></div>';
+  for(let i=0;i<result.steps.length;i++){
+    const s = result.steps[i];
+    const step = document.createElement("div");
+    step.className="step";
+    step.innerHTML = '<div class="ic run"></div><div class="stext"><div class="st-title">'+esc(s.title)+'</div><div class="st-find"></div></div>';
+    stepBlock.appendChild(step);
+    $("#cbody").scrollTop = $("#cbody").scrollHeight;
+    await sleep(620);                               // "thinking" on this step
+    const ic = step.querySelector(".ic");
+    ic.className = "ic done "+(s.signal||"neutral");
+    ic.textContent = s.signal==="neg" ? "!" : s.signal==="neutral" ? "•" : "✓";
+    step.querySelector(".st-find").innerHTML = hl(s.finding);
+    $("#cbody").scrollTop = $("#cbody").scrollHeight;
+    await sleep(260);
+  }
+  $("#phase").textContent = "DONE";
+  await sleep(280);
+
+  // PHASE 3 — result
+  l._result = result;
+  renderResult(result, l);
+  renderInbox();                                    // inbox badge updates to the tier
+  running = false;
+  const b2 = $("#runBtn"); if(b2){ b2.disabled=false; b2.textContent="↻ Re-run agent"; }
+}
+
+/* Try the serverless DeepSeek route; on any failure use the local agent. */
+async function resolveResult(l){
+  try{
+    const ctrl = new AbortController(); const to=setTimeout(()=>ctrl.abort(),11000);
+    const r = await fetch("/api/qualify",{
+      method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
+      body: JSON.stringify({company:l.company, employees:l.employees, role:l.role, industry:l.industry, message:l.message})
+    });
+    clearTimeout(to);
+    if(r.ok){
+      const d = await r.json();
+      if(validResult(d)){ setMode(true); return d; }
+    }
+  }catch(e){ /* fall through */ }
+  setMode(false);
+  return l.demo ? l.demo : localQualify(l);          // authored for seeded, heuristic for custom
+}
+function validResult(d){
+  return d && typeof d.score==="number" && d.tier && d.bant && Array.isArray(d.steps) && d.steps.length>=3
+    && d.bant.budget && d.bant.authority && d.bant.need && d.bant.timeline;
+}
+
+/* ---------- Local agent (demo mode) — real heuristics so custom input feels alive ---------- */
+function localQualify(l){
+  const msg = (l.message||"").toLowerCase();
+  const role = (l.role||"").toLowerCase();
+  const blob = (l.company+" "+role+" "+msg).toLowerCase();
+
+  let emp = null;
+  const em = (l.employees||"").match(/(\d[\d,]{0,6})/) || msg.match(/(\d[\d,]{0,6})\s*(employees|people|staff|reps|seats|headcount|fte)/);
+  if(em) emp = parseInt(em[1].replace(/,/g,""),10);
+
+  const has = re => re.test(msg);
+  const budgetPos = has(/budget|approved|allocated|funded|signed off|sign-off|cfo|purchase|invest|capital|\$\s?\d/);
+  const budgetNeg = has(/no budget|free|cheapest|nonprofit|non-profit|grant|tight|student|discount/);
+  const authHigh = /(ceo|founder|owner|cfo|coo|cmo|vp|vice president|head of|director|chief|president|revops|rev ops)/.test(blob);
+  const authLow  = has(/intern|student|on behalf|my (boss|director|manager) asked|researching|assignment/);
+  const needHigh = has(/scal|drown|can.?t keep up|overwhelm|mess|too many|growing|hiring|missed|losing|backlog|urgent|bottleneck|behind|slow follow|lose half/);
+  const needLow  = has(/just (curious|look|brows|wonder)|maybe|someday|not sure|no real plan|exploring|mostly curious/);
+  const timeFast = has(/asap|immediately|this week|right away|today|this month|this quarter|next month|next quarter|q[1-4]\b|within (a|one|two|2|three|3) (week|weeks|month|months)|next week/);
+  const timeSlow = has(/next year|no rush|sometime|eventually|down the road|just research|long.?term|no real plan/);
+
+  const sizeFit = emp==null ? 55 : (emp>=50 && emp<=1000 ? 90 : emp<50 ? 35 : 70);
+
+  let B = 50; if(budgetPos) B+=32; if(budgetNeg) B-=34; if(/\$\s?\d|cfo|signed off|approved/.test(msg)) B+=6;
+  let A = 45; if(authHigh) A+=33; if(authLow) A-=22;
+  let N = 45; if(needHigh) N+=35; if(needLow) N-=30; if(emp && emp>=50 && emp<=1000) N+=6;
+  let T = 45; if(timeFast) T+=33; if(timeSlow) T-=30;
+  const clamp = x => Math.max(8,Math.min(98,Math.round(x)));
+  B=clamp(B);A=clamp(A);N=clamp(N);T=clamp(T);
+  let score = Math.round(B*0.25 + A*0.20 + N*0.32 + T*0.23);
+  if(!budgetPos && !authHigh && !needHigh && !timeFast) score = Math.min(score, 40);   // zero positive signals -> keep it cold
+  const tier = score>=72 ? "HOT" : score>=45 ? "WARM" : "COLD";
+  const sig = v => v>=68?"pos":v>=42?"neutral":"neg";
+  const co = esc(l.company||"This lead");
+
+  const sizeTxt = emp==null
+    ? "No size given — treat company size as unknown and confirm on contact."
+    : (emp>=50&&emp<=1000 ? emp+" employees — inside the 50–1,000 ICP band." : emp<50 ? emp+" employees — below the ICP band." : emp+" employees — above the core band, likely enterprise.");
+
+  const steps=[
+    {title:"Firmographics & ICP fit",finding:sizeTxt,signal:sig(sizeFit)},
+    {title:"Intent & urgency signals",finding: needHigh?"Message shows active, concrete pain — strong buying intent.":needLow?"Language is exploratory (“just curious / no plans”) — low intent.":"Some interest, but no sharp pain signal in the message.",signal:sig(N)},
+    {title:"Budget & authority",finding: (budgetPos?"Budget signal present. ":budgetNeg?"Budget looks limited or absent. ":"No clear budget signal. ")+(authHigh?"Sender appears to hold decision authority.":authLow?"Sender is likely not the decision-maker.":"Decision authority unclear."),signal:sig(Math.round((B+A)/2))},
+    {title:"Time-to-decision",finding: timeFast?"A near-term window is implied — they want to move soon.":timeSlow?"No urgency — not in an active buying window.":"Timeline unstated — qualify it on the first reply.",signal:sig(T)},
+    {title:"BANT composite & routing",finding:"Weighted BANT → <hl>"+score+"/100, "+tier+"</hl>.",signal:sig(score)}
+  ];
+  const positives=[]; const watchouts=[];
+  if(budgetPos)positives.push("Budget signal in the message"); else watchouts.push("No confirmed budget yet");
+  if(authHigh)positives.push("Sender holds decision authority"); else if(authLow)watchouts.push("Sender may not be the decision-maker");
+  if(needHigh)positives.push("Active, concrete pain to solve"); if(needLow)watchouts.push("Low intent — exploratory language");
+  if(timeFast)positives.push("Near-term timeline"); if(timeSlow)watchouts.push("No urgency / not in-market");
+  if(emp!=null && (emp<50||emp>1000)) watchouts.push("Company size outside the core ICP");
+  if(!positives.length) positives.push("Reached out through an owned channel");
+  if(!watchouts.length) watchouts.push("Confirm CRM and seat count on the first call");
+
+  const rec = tier==="HOT"
+    ? "Route to a senior AE now and reach out within 24–48 hours. The signals point to a ready buyer — speed is the main risk."
+    : tier==="WARM"
+    ? "Worth a rep's time, but qualify further. Confirm budget, decision-maker and timeline on a short discovery call before investing in a full demo."
+    : "Don't spend AE time yet. Send self-serve resources and add to a nurture sequence; Klaravo will re-score automatically if they re-engage with intent.";
+
+  const first = (l.company||"there").split(/\s|&/)[0];
+  const reply = tier==="HOT"
+    ? "Hi "+first+" team,\n\nThanks for reaching out — this sounds exactly like what Klaravo is built for. I'd love to show you on your real inbound flow.\n\nDo you have 30 minutes this week? I can hold two slots and send pricing ahead of the call.\n\nBest,\nThe Klaravo team"
+    : tier==="WARM"
+    ? "Hi "+first+" team,\n\nThanks for getting in touch! Before I set up a full demo, a quick 15-minute call would help me tailor it — mainly your current tools, timeline and who else should be involved.\n\nWhat does your week look like?\n\nThanks,\nThe Klaravo team"
+    : "Hi "+first+" team,\n\nAppreciate the interest! Here's our pricing page and a short overview video so you can explore at your own pace.\n\nWhenever you're ready to go deeper, just reply and I'll set up a walkthrough.\n\nBest,\nThe Klaravo team";
+
+  return {score,tier,bant:{budget:{score:B,note:noteFor("budget",budgetPos,budgetNeg)},authority:{score:A,note:noteFor("authority",authHigh,authLow)},need:{score:N,note:noteFor("need",needHigh,needLow)},timeline:{score:T,note:noteFor("timeline",timeFast,timeSlow)}},steps,positives,watchouts,recommendation:rec,reply};
+}
+function noteFor(k,pos,neg){
+  const m={budget:["Clear budget signal in the message.","Budget looks limited or unstated.","No explicit budget signal yet."],
+    authority:["Sender appears to be a decision-maker.","Sender likely isn't the decision-maker.","Decision authority is unclear."],
+    need:["Active, concrete pain — strong need.","Low or exploratory need.","Some need, but not sharply expressed."],
+    timeline:["A near-term buying window is implied.","No urgency — not actively in-market.","Timeline isn't stated yet."]};
+  return pos?m[k][0]:neg?m[k][1]:m[k][2];
+}
+
+/* ---------- Render the scorecard ---------- */
+function renderResult(r, l){
+  const zone = $("#agentZone");
+  const old = zone.querySelector(".result"); if(old) old.remove();
+  const tierColor = r.tier==="HOT"?"var(--hot)":r.tier==="WARM"?"var(--warm)":"var(--cold)";
+  const circ = 2*Math.PI*54;
+  const off = circ*(1 - r.score/100);
+  const bant = r.bant;
+  const bRow = (k,key)=>{
+    const o = bant[key]; const c = o.score>=68?"var(--pos)":o.score>=42?"var(--warm)":"var(--neg)";
+    return '<div class="bant-card"><div class="lab"><span class="k">'+k+'</span><span class="v" style="color:'+c+'">'+o.score+'</span></div>'+
+      '<div class="bar"><i data-w="'+o.score+'" style="background:'+c+'"></i></div><div class="note">'+esc(o.note)+'</div></div>';
+  };
+  const liList = (arr,mk)=>arr.map(x=>'<li><span class="mk">'+mk+'</span><span>'+esc(x)+'</span></li>').join("");
+
+  const div = document.createElement("div");
+  div.className="result";
+  div.innerHTML =
+    '<div class="score-row">'+
+      '<div class="gauge"><svg width="128" height="128"><circle cx="64" cy="64" r="54" fill="none" stroke="#1c2740" stroke-width="11"/>'+
+        '<circle cx="64" cy="64" r="54" fill="none" stroke="'+tierColor+'" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="'+circ+'" id="gaugeArc"/></svg>'+
+        '<div class="val"><b id="scoreNum">0</b><span>/ 100</span></div></div>'+
+      '<div class="verdict"><h3>Qualification verdict</h3>'+
+        '<div class="tier-lg '+r.tier+'"><span class="tier-emoji">'+tierEmoji(r.tier)+'</span>'+r.tier+' LEAD</div>'+
+        '<p>'+esc(l?l.company:"This lead")+' scored <b>'+r.score+'/100</b> on Klaravo’s BANT model. '+esc(tagline(r.tier))+'</p></div>'+
+    '</div>'+
+    '<div class="bant">'+bRow("Budget","budget")+bRow("Authority","authority")+bRow("Need","need")+bRow("Timeline","timeline")+'</div>'+
+    '<div class="sig-grid">'+
+      '<div class="sig good"><h4>✓ Why it scores</h4><ul>'+liList(r.positives,"+")+'</ul></div>'+
+      '<div class="sig watch"><h4>⚠ Watch-outs</h4><ul>'+liList(r.watchouts,"–")+'</ul></div>'+
+    '</div>'+
+    '<div class="action"><h4>▸ Recommended next move</h4><p>'+esc(r.recommendation)+'</p></div>'+
+    '<div class="reply"><div class="reply-head"><h4>✎ Draft reply for your rep</h4><button class="copy-btn" id="copyBtn">Copy</button></div>'+
+      '<div class="reply-body" id="replyBody">'+esc(r.reply)+'</div></div>'+
+    '<div class="requalify"><button class="ghost-btn" id="anotherBtn">← Back to inbox</button>'+
+      '<button class="ghost-btn" id="customBtn2">＋ Qualify another lead</button></div>';
+  zone.appendChild(div);
+
+  // animate gauge + score count + bant bars
+  requestAnimationFrame(()=>{
+    $("#gaugeArc").style.transition="stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)";
+    $("#gaugeArc").style.strokeDashoffset = off;
+    div.querySelectorAll(".bar i").forEach(b=>b.style.width=b.dataset.w+"%");
+    let n=0; const target=r.score; const t=setInterval(()=>{ n+=Math.max(1,Math.round(target/28)); if(n>=target){n=target;clearInterval(t);} $("#scoreNum").textContent=n; },26);
+  });
+  $("#copyBtn").onclick = ()=>{ navigator.clipboard?.writeText(r.reply).then(()=>{ $("#copyBtn").textContent="Copied ✓"; setTimeout(()=>$("#copyBtn").textContent="Copy",1600); }); };
+  $("#anotherBtn").onclick = ()=>{ if(running)return; selectedId=null; renderInbox(); renderHero(); };
+  $("#customBtn2").onclick = ()=>openModal();
+}
+function tagline(t){
+  return t==="HOT" ? "Get a rep on it now — the buying signals are all here." :
+         t==="WARM" ? "Real potential, but qualify the gaps before a full demo." :
+         "Not worth AE time yet — nurture and let it re-score on its own.";
+}
+
+/* ---------- Mode pill ---------- */
+let modeKnown=false;
+function setMode(live){
+  modeKnown=true;
+  const p=$("#modePill");
+  p.textContent = live ? "● Live AI (DeepSeek)" : "● Demo mode";
+  p.style.color = live ? "var(--hot)" : "var(--violet-light)";
+  p.style.borderColor = live ? "rgba(52,211,153,.4)" : "#352b66";
+}
+$("#modePill").textContent="● Ready";
+
+/* ---------- Custom lead modal ---------- */
+function openModal(){ $("#modalBg").classList.add("open"); $("#cCompany").focus(); }
+function closeModal(){ $("#modalBg").classList.remove("open"); }
+$("#openCustom").onclick = openModal;
+$("#cCancel").onclick = closeModal;
+$("#modalBg").onclick = e => { if(e.target===$("#modalBg")) closeModal(); };
+document.querySelectorAll(".samp").forEach(s=>{
+  s.onclick = ()=>{ const d=SAMPLES[s.dataset.s]; $("#cCompany").value=d.company; $("#cEmployees").value=d.employees; $("#cMessage").value=d.message; };
+});
+$("#cRun").onclick = ()=>{
+  const company = $("#cCompany").value.trim() || "Unnamed company";
+  const employees = $("#cEmployees").value.trim();
+  const message = $("#cMessage").value.trim();
+  if(!message){ $("#cMessage").focus(); $("#cMessage").style.borderColor="var(--neg)"; return; }
+  const lead = { id:"custom-"+Date.now(), company, employees:employees||"size unknown", region:"Your inbox",
+    industry:"", role:"Custom lead", source:"Custom input", message };
+  LEADS.unshift(lead); selectedId=lead.id;
+  closeModal();
+  renderInbox(); renderDetail(lead);
+  setTimeout(()=>runAgent(lead), 250);
+};
+
+/* ---------- Boot ---------- */
+renderInbox();
+renderHero();
+</script>
+</body>
+</html>
